@@ -98,7 +98,7 @@ Izpilde notika **mākoņvidē Google Colab** ar bezmaksas NVIDIA T4 GPU. Visi tr
 | PyTorch / CUDA | 2.4.0 / CUDA 12.4 |
 | xformers | 0.0.27.post2 |
 | diffusers / transformers | 0.30.3 / 4.44.2 |
-| diff-gaussian-rasterization | commit `59f5f77` (kompilēts Colab vidē) |
+| diff-gaussian-rasterization | commit `59f5f77`, kompilēts Colab vidē ar CUDA 12.6 kompilatoru (Colab pašam ir CUDA 13.0) |
 | OS, draiveris, RAM | **[AIZPILDĪT no `results/environment.md`]** |
 
 Pilnu tabulu ģenerē `scripts/collect_environment.py` → `results/environment.md`, visu pakotņu precīzās versijas → `results/pip_freeze.txt`.
@@ -148,6 +148,8 @@ Oriģinālā projekta faili **nav mainīti**. Submodulis norāda uz commit `0a94
 | Visas versijas vienā failā `requirements-colab.txt` | Oriģinālā 9 secīgas `pip install` komandas var cita citai pārrakstīt versijas; viens fails ļauj pip atrisināt visas atkarības kopā. Versijas ir tās pašas. |
 | `rembg` → `rembg[cpu]==2.0.68` | Oriģinālā `rembg` bez versijas. Jaunākā versija prasa `numpy>=2.3`, kas ir pretrunā ar oriģinālā fiksēto `numpy==1.26.4`, un bez `[cpu]` neinstalē ONNX izpildes vidi. 2.0.68 (2025. g. novembris) atbilst citu fiksēto versiju laikam. |
 | `diff-gaussian-rasterization` ar `--no-build-isolation`, fiksēts commit | Pakotnes `setup.py` importē `torch`, bet pip ≥ 25.3 katru pakotni būvē izolētā vidē bez `torch`, tāpēc oriģinālā komanda beidzas ar `No module named 'torch'`. |
+| Rasterizatora būvēšanai uzinstalēts **CUDA 12.6 kompilators** (`cuda-nvcc-12-6`, `cuda-cudart-dev-12-6`, `cuda-cccl-12-6` no NVIDIA apt repozitorija) blakus Colab CUDA 13.0 | Colab GPU vide tagad ir Ubuntu 24.04 ar CUDA 13.0 ([googlecolab/backend-info](https://github.com/googlecolab/backend-info)). PyTorch 2.4 ir būvēts ar CUDA 12.4, un `torch.utils.cpp_extension` atsakās kompilēt ar citu *galveno* versiju. CUDA 12.4 pakotņu Ubuntu 24.04 nav, tāpēc izmantota 12.6 (atšķirīga *apakšversija* dod tikai brīdinājumu). |
+| Rasterizatora failā `cuda_rasterizer/rasterizer_impl.h` pievienota rinda `#include <cstdint>` | Fails izmanto `uint32_t` un `std::uintptr_t`, neiekļaujot `<cstdint>`. Vecāki gcc to iekļāva netieši, bet gcc 13 (Colab) ne, tāpēc būvēšana beidzas ar `'uintptr_t' in namespace 'std' does not name a type`. |
 | Pievienots `pillow-heif` | iPhone HEIC fotoattēlu nolasīšanai (`prepare_inputs.py`). |
 
 **Izpilde** (`scripts/run_reconstruction.py` izmanto oriģinālā `inference.py` un `utils_folder/face_utils.py` funkcijas):
@@ -321,6 +323,7 @@ Tā pārbauda ģeometriju tieši tajos apgabalos, kas pretskatā nebija redzami.
 
 - **FlashAttention uz T4:** oriģinālais GS-LRM kods uz GPU ar compute capability < 8.0 avarē; šeit tas apiets (7. nodaļa).
 - **Oriģinālā instalēšana:** `setup_env.sh` vairs neinstalējas bez izmaiņām (7. nodaļa).
+- **CUDA versijas Colab vidē:** rasterizators tiek kompilēts ar CUDA 12.6, bet PyTorch izmanto savu CUDA 12.4 izpildes bibliotēku. Šāda apakšversiju atšķirība CUDA 12 ietvaros ir atbalstīta, bet, ja Colab mainīs vidi (piem., noņems NVIDIA apt repozitoriju), `setup_colab.sh` apstāsies ar skaidru kļūdu.
 - **Profila ievade:** FaceLift pieņem pretskata ievadi (fiksētas kameru pozīcijas), un MTCNN pilnā profilā bieži nesasniedz ticamības slieksni. **[AIZPILDĪT: kas notika ar profilu]**
 - **`--crop-mode none` kropļo proporcijas,** ja fotoattēls nav kvadrātveida: oriģinālā funkcija mērogo uz 512×512, nesaglabājot malu attiecību. Kropļojuma koeficienti tiek ierakstīti `run_log.json`.
 - **Nejaušība:** difūzija ir stohastiska; rezultāts ir atkārtojams ar to pašu sēklu (4) un tām pašām versijām, bet cita sēkla dod citu (arī ticamu) galvu. Tas vēlreiz parāda, ka neredzamās daļas ir prognoze.
