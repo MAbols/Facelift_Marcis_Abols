@@ -22,6 +22,10 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV_DIR="${VENV_DIR:-/content/facelift-venv}"
 PYTHON_VERSION="3.11"
 
+# Marker file written only when every step below succeeded; the notebook checks it.
+SETUP_DONE_MARKER="${VENV_DIR}/.setup_complete"
+rm -f "${SETUP_DONE_MARKER}"
+
 echo "==> Repository: ${REPO_ROOT}"
 echo "==> Virtual environment: ${VENV_DIR} (Python ${PYTHON_VERSION})"
 
@@ -43,7 +47,9 @@ fi
 # every pinned package (e.g. scikit-image 0.21.0) has prebuilt wheels.
 
 python3 -m pip install --quiet uv
-python3 -m uv venv --python "${PYTHON_VERSION}" --seed "${VENV_DIR}"
+# --allow-existing: re-running this script after a failure reuses the
+# environment (and the packages already downloaded) instead of erroring out.
+python3 -m uv venv --python "${PYTHON_VERSION}" --seed --allow-existing "${VENV_DIR}"
 
 PY="${VENV_DIR}/bin/python"
 PIP="${PY} -m pip"
@@ -93,6 +99,8 @@ ${PIP} install --no-build-isolation \
 
 echo "==> Checking that all required modules import"
 "${PY}" "${REPO_ROOT}/scripts/collect_environment.py" --check-only
+
+touch "${SETUP_DONE_MARKER}"
 
 echo
 echo "Setup finished. Run project scripts with:"
