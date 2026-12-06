@@ -1,0 +1,28 @@
+# --- Photos ---------------------------------------------------------------
+# The original photos are submitted to ORTUS; publishing them on GitHub is
+# optional. They are kept out of the repository by default. Delete these
+# lines if you do want them in the repository.
+data/raw/*
+!data/raw/.gitkeep
+data/prepared/*.png
+# (data/prepared/preprocessing_log.json IS committed: it documents the preprocessing)
+
+# --- Large results ---------------------------------------------------------
+# GitHub rejects files over 100 MB. FaceLift's gaussians.ply and the lossless
+# turntable.mp4 are usually bigger; keep them on Google Drive / ORTUS and link
+# them in README.md. If yours are smaller, delete these lines to commit them.
+results/**/gaussians.ply
+results/**/turntable.mp4
+
+# Quick detection checks from the notebook (step 6); not part of the results.
+results/detect_*/
+
+# --- Model weights (third-party licence, downloaded automatically) --------
+external/FaceLift/checkpoints/
+
+# --- Python / tools ---------------------------------------------------------
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+facelift-venv/
+.venv/
