@@ -1,0 +1,4 @@
+[submodule "external/FaceLift"]
+	path = external/FaceLift
+	url = https://github.com/weijielyu/FaceLift.git
+	ignore = untracked

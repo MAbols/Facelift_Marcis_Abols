@@ -1,0 +1,7 @@
+# Keep Unix line endings for scripts that run on Linux (Colab), even when the
+# repository is committed from Windows. A CRLF in setup_colab.sh breaks bash.
+*.sh    text eol=lf
+*.py    text eol=lf
+*.ipynb text eol=lf
+*.txt   text eol=lf
+*.md    text eol=lf
