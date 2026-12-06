@@ -1,0 +1,94 @@
+{
+  "status": "success",
+  "run_name": "frontal",
+  "input_photo": "data/prepared/frontal.png",
+  "original_photo": "frontal.HEIC",
+  "command": "python scripts/run_reconstruction.py --image data/prepared/frontal.png",
+  "started": "2026-12-06T23:15:58+00:00",
+  "settings": {
+    "crop_mode": "auto",
+    "min_confidence": 0.8,
+    "face_box": null,
+    "seed": 4,
+    "guidance_scale_2d": 3.0,
+    "diffusion_steps": 50,
+    "image_size": 512,
+    "detect_only": false
+  },
+  "device": "Tesla T4",
+  "facelift_commit": "0a9420c1480db1e22daa6dee192b76a013295992",
+  "timings_s": {
+    "1_preprocess": 4.2,
+    "2_get_model_weights": 51.4,
+    "3_multiview_diffusion": 69.1,
+    "4_gslrm_reconstruction": 52.2,
+    "5_turntable_video": 5.2
+  },
+  "peak_gpu_memory_gb": {
+    "1_preprocess": 0.08,
+    "2_get_model_weights": 0.01,
+    "3_multiview_diffusion": 6.62,
+    "4_gslrm_reconstruction": 4.33,
+    "5_turntable_video": 0.72
+  },
+  "face_detection": {
+    "crop_mode": "auto",
+    "photo_size_px": [
+      1200,
+      1600
+    ],
+    "method": "MTCNN on background-removed photo + FaceLift alignment (face_utils.crop_face)",
+    "min_confidence": 0.8,
+    "detections": [
+      {
+        "box": [
+          284.8,
+          455.4,
+          788.2,
+          1127.8
+        ],
+        "confidence": 1.0
+      }
+    ],
+    "chosen_box": [
+      284.8,
+      455.4,
+      788.2,
+      1127.8
+    ],
+    "alignment": {
+      "resize_ratio": 0.3305,
+      "x_offset_left": 74.8327,
+      "y_offset_top": 19.0134
+    }
+  },
+  "attention": "PyTorch scaled_dot_product_attention in 24 layers (compute capability 7.5 < 8.0, FlashAttention unavailable)",
+  "num_gaussians": 161747,
+  "finished": "2026-12-06T23:19:04+00:00",
+  "outputs": {
+    "detection.png": {
+      "file": "results/frontal/detection.png",
+      "size_mb": 0.95
+    },
+    "gaussians.ply": {
+      "file": "results/frontal/gaussians.ply",
+      "size_mb": 36.87
+    },
+    "input.png": {
+      "file": "results/frontal/input.png",
+      "size_mb": 0.12
+    },
+    "multiview.png": {
+      "file": "results/frontal/multiview.png",
+      "size_mb": 0.84
+    },
+    "output.png": {
+      "file": "results/frontal/output.png",
+      "size_mb": 0.75
+    },
+    "turntable.mp4": {
+      "file": "results/frontal/turntable.mp4",
+      "size_mb": 6.25
+    }
+  }
+}
