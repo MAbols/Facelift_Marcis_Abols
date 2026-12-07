@@ -8,11 +8,11 @@ data/prepared/*.png
 # (data/prepared/preprocessing_log.json IS committed: it documents the preprocessing)
 
 # --- Large results ---------------------------------------------------------
-# GitHub rejects files over 100 MB. FaceLift's gaussians.ply and the lossless
-# turntable.mp4 are usually bigger; keep them on Google Drive / ORTUS and link
-# them in README.md. If yours are smaller, delete these lines to commit them.
-results/**/gaussians.ply
-results/**/turntable.mp4
+# GitHub rejects files over 100 MB. This run's gaussians.ply (31-37 MB) and
+# turntable.mp4 (6-7 MB) are smaller, so they are committed. If a future run
+# produces bigger files, ignore them here and link them from README.md instead:
+# results/**/gaussians.ply
+# results/**/turntable.mp4
 
 # Quick detection checks from the notebook (step 6); not part of the results.
 results/detect_*/

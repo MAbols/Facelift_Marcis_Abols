@@ -1,0 +1,42 @@
+{
+  "created": "2026-12-06T23:21:28+00:00",
+  "is_colab": true,
+  "os": "Ubuntu 24.04.4 LTS",
+  "python": "3.11.18",
+  "ram_gb": 12.7,
+  "gpu": {
+    "cuda_available": true,
+    "torch_cuda_version": "12.4",
+    "cudnn_version": 90100,
+    "nvidia_smi": "Tesla T4, 15360 MiB, 580.82.07",
+    "nvcc": [
+      "Build cuda_13.0.r13.0/compiler.36424714_0"
+    ],
+    "gpu_name": "Tesla T4",
+    "gpu_memory_gb": 14.6,
+    "compute_capability": "7.5"
+  },
+  "packages": {
+    "torch": "2.4.0+cu124",
+    "torchvision": "0.19.0+cu124",
+    "xformers": "0.0.27.post2",
+    "diffusers": "0.30.3",
+    "transformers": "4.44.2",
+    "huggingface-hub": "0.35.3",
+    "accelerate": "0.33.0",
+    "numpy": "1.26.4",
+    "opencv-python": "4.10.0.84",
+    "opencv-python-headless": "4.11.0.86",
+    "Pillow": "10.4.0",
+    "scikit-image": "0.21.0",
+    "rembg": "2.0.68",
+    "onnxruntime": "1.32.0",
+    "facenet-pytorch": "2.6.0",
+    "diff_gaussian_rasterization": "0.0.0",
+    "plyfile": "1.0.3",
+    "videoio": "0.3.0",
+    "pillow-heif": "0.18.0"
+  },
+  "facelift_commit": "0a9420c1480db1e22daa6dee192b76a013295992",
+  "project_commit": "5b7852930cca01d915cf92ccbc144a573f1101a7"
+}

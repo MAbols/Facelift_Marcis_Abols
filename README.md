@@ -7,8 +7,6 @@ Datorredzes praktiskais darbs: esošas 3D sejas rekonstrukcijas metodes palaiša
 - **Vide:** Google Colab, NVIDIA T4 GPU
 - **Galvenais izpildes punkts:** [`notebooks/facelift_colab.ipynb`](notebooks/facelift_colab.ipynb)
 
-> Vietas, kas jāaizpilda pēc savas palaišanas, ir apzīmētas ar **[AIZPILDĪT]**.
-
 ---
 
 ## Saturs
@@ -93,13 +91,15 @@ Izpilde notika **mākoņvidē Google Colab** ar bezmaksas NVIDIA T4 GPU. Visi tr
 | Parametrs | Vērtība |
 |---|---|
 | Vide | Google Colab (mākoņvide) |
-| GPU | NVIDIA T4, 15 GB, compute capability 7.5 **[AIZPILDĪT no `results/environment.md`]** |
+| GPU | NVIDIA Tesla T4, 15 GB (14,6 GB pieejami), compute capability 7.5 |
 | Python | 3.11 (atsevišķa virtuālā vide `/content/facelift-venv`) |
 | PyTorch / CUDA | 2.4.0 / CUDA 12.4 |
 | xformers | 0.0.27.post2 |
 | diffusers / transformers | 0.30.3 / 4.44.2 |
 | diff-gaussian-rasterization | commit `59f5f77`, kompilēts Colab vidē ar CUDA 12.6 kompilatoru (Colab pašam ir CUDA 13.0) |
-| OS, draiveris, RAM | **[AIZPILDĪT no `results/environment.md`]** |
+| OS, draiveris, RAM | Ubuntu 24.04.4 LTS, NVIDIA draiveris 580.82.07, 12,7 GB RAM |
+| Colab sistēmas CUDA | 13.0 (izmantots tikai draiveris; PyTorch lieto savu CUDA 12.4 bibliotēku) |
+| Projekta commit izpildes laikā | `5b78529` (FaceLift `0a9420c`) |
 
 Pilnu tabulu ģenerē `scripts/collect_environment.py` → `results/environment.md`, visu pakotņu precīzās versijas → `results/pip_freeze.txt`.
 
@@ -171,14 +171,12 @@ Uz parauga attēla pārbaudīts, ka `run_reconstruction.py` izlīdzinātais `inp
 
 ### Uzņemšana
 
-**[AIZPILDĪT: ierīce (piem., iPhone 17, galvenā kamera), datums, apgaismojums, fons, attālums]**
-
-Abi fotoattēli uzņemti vienā sesijā: neitrāls fons, vienmērīgs apgaismojums, neitrāla izteiksme ar aizvērtu muti, kamera aptuveni acu augstumā, līdzīgs attālums.
+Abi fotoattēli uzņemti ar iPhone (HEIC formāts, 4284×5712 px) vienā sesijā telpās: gaiša, vienkrāsaina tapešu siena kā fons, silts mākslīgais apgaismojums bez izteiktām ēnām, kamera aptuveni acu augstumā. Attālums abos bija līdzīgs: noteiktās sejas augstums sagatavotajos attēlos ir 672 px (pretskats) un 691 px (profils). Mute aizvērta; pretskatā redzams viegls smaids (mutes kaktiņi nedaudz pacelti).
 
 | Fails | Poza |
 |---|---|
-| `frontal.jpg` | pretskats: skatiens kamerā, galva taisni, visa seja redzama |
-| `profile.jpg` | profils: galva pagriezta ~90° pa **[AIZPILDĪT: kreisi/labi]**, redzams deguns, lūpas, zods |
+| `frontal.HEIC` | pretskats: skatiens kamerā, galva taisni, visa seja redzama |
+| `profile.HEIC` | profils: galva pagriezta ~80–90° pa kreisi, tāpēc redzama **sejas labā puse**; redzams deguns, lūpas, zods un auss. Zods nedaudz pacelts, skatiens vērsts vēl tālāk pa labi. |
 
 Oriģināli glabājas `data/raw/` un iesniegti ORTUS. Publiskajā repozitorijā tie nav iekļauti (`.gitignore`).
 
@@ -197,7 +195,14 @@ Apgriešanu, fona noņemšanu un izlīdzināšanu skripts **neveic**. Tā ir Fac
 - seja noteikta ar MTCNN (ticamības slieksnis 0,8, izvēlas lielāko seju);
 - attēls mērogots un nobīdīts tā, lai sejas izmērs būtu ~194 px un centrs (252, 280) 512×512 attēlā. Šīs vērtības ir FaceLift apmācības datu statistika.
 
-**[AIZPILDĪT: faktiskie izmēri un soļi no `preprocessing_log.json`, piem., "4032×3024 → pagriezts → 1200×1600"]**
+Faktiskie soļi (`data/prepared/preprocessing_log.json`):
+
+| | Oriģināls | Sagatavotais | FaceLift sejas rāmis | Mērogs izlīdzināšanā |
+|---|---|---|---|---|
+| pretskats | HEIC 4284×5712, EXIF orientācija 1 | PNG 1200×1600 (koef. 0,2801) | 503×672 px, ticamība 1,0 | 0,3305 |
+| profils | HEIC 4284×5712, EXIF orientācija 1 | PNG 1200×1600 (koef. 0,2801) | 405×691 px, ticamība 1,0 | 0,3545 |
+
+pillow-heif HEIC attēlu jau atdod stāvus, tāpēc papildu pagriešana nebija vajadzīga. Profila sejas rāmis aptver tikai sejas priekšējo daļu (no vaiga līdz deguna galam), tāpēc izlīdzinātajā `input.png` galva ir nobīdīta pa labi un ~7 % lielāka nekā pretskatā (0,3545 / 0,3305 = 1,07): FaceLift izlīdzināšanas statistika ir veidota pretskata sejām.
 
 ## 9. Palaišana
 
@@ -236,7 +241,15 @@ $PY scripts/collect_environment.py
 | Sejas noteikšanas slieksnis | 0,8 |
 | Gausa filtri pirms saglabāšanas | kā oriģinālā `inference.py` (`opacity 0,04`, `scaling 0,1`, `floater 0,6`, apgriešanas kaste ±0,91) |
 
-Faktiski izpildītā komanda, laiki un GPU atmiņa katrai palaišanai ir `results/<ievade>/run_log.json`.
+Faktiski izpildītā komanda, laiki un GPU atmiņa katrai palaišanai ir `results/<ievade>/run_log.json`. Uz T4:
+
+| Solis | pretskats | profils | GPU atmiņa (maks.) |
+|---|---|---|---|
+| fona noņemšana + sejas noteikšana | 4,2 s | 3,7 s | 0,1 GB |
+| svaru lejupielāde (tikai pirmo reizi) | 51 s | — | — |
+| daudzskatu difūzija (50 soļi) | 69 s | 67 s | 6,6 GB |
+| GS-LRM rekonstrukcija | 52 s | 33 s | 4,3–4,6 GB |
+| 360° video | 5 s | 4 s | 0,7 GB |
 
 ## 10. Rezultātu atrašanās vietas
 
@@ -255,83 +268,122 @@ Katrai ievadei sava mape `results/<ievade>/` (`frontal`, `profile`, papildu mē�
 | `views/turntable.gif` | neliela animācija README failam |
 | `run_log.json` | statuss, komanda, iestatījumi, sejas noteikšana, laiki, GPU atmiņa, failu izmēri |
 
-`gaussians.ply` un `turntable.mp4` var būt lieli (GitHub faila limits ir 100 MB), tāpēc pēc noklusējuma tie nav repozitorijā (`.gitignore`). Faktiskie izmēri: **[AIZPILDĪT no `run_log.json` → `outputs`]**. Tie pieejami: **[AIZPILDĪT: Google Drive saite vai GitHub Release]**. `.ply` failu var apskatīt pārlūkā, piemēram, ar [SuperSplat](https://superspl.at/editor).
+Izmēri: `frontal/gaussians.ply` 36,9 MB (161 747 Gausi), `profile/gaussians.ply` 31,3 MB (137 256 Gausi), `turntable.mp4` 6,3 MB un 7,0 MB. Visi ir zem GitHub 100 MB faila limita, tāpēc ir iekļauti repozitorijā. `.ply` failu var apskatīt pārlūkā, piemēram, ar [SuperSplat](https://superspl.at/editor). Mapes `results/detect_*` (ātrā sejas noteikšanas pārbaude no piezīmju grāmatiņas 6. soļa) repozitorijā nav.
 
 ## 11. Rezultātu ekrānattēli
 
-Skatpunktu nosaukumi: `yaw` ir kameras pagrieziens ap galvu (0° = pretskats), `pitch` ir kameras pacēlums (negatīvs = no apakšas). **[AIZPILDĪT pēc renderu apskates: yaw +90° rāda galvas kreiso/labo pusi]**
+Skatpunktu nosaukumi: `yaw` ir kameras pagrieziens ap galvu (0° = FaceLift "priekšas" kamera), `pitch` ir kameras pacēlums (negatīvs = no apakšas). **yaw +90° rāda galvas kreiso pusi, yaw −90° labo pusi**, t. i., to pašu pusi, kas redzama `profile.HEIC`. Katrs ekrānattēls ir parakstīts ar ievades failu un skatpunktu.
 
-### Ievade: `frontal.jpg`
+### Ievade: `frontal.HEIC` (veiksmīgs)
 
 ![frontal: kopskats](results/frontal/views/contact_sheet.png)
 
-| Pretskats | Trīs ceturtdaļu skats | Sānskats | No apakšas |
+| Pretskats | Trīs ceturtdaļu skats | Sānskats (labā puse) | No apakšas |
 |---|---|---|---|
-| ![](results/frontal/views/front_labelled.png) | ![](results/frontal/views/yaw_plus45_labelled.png) | ![](results/frontal/views/yaw_plus90_labelled.png) | ![](results/frontal/views/below_labelled.png) |
+| ![](results/frontal/views/front_labelled.png) | ![](results/frontal/views/yaw_plus45_labelled.png) | ![](results/frontal/views/yaw_minus90_labelled.png) | ![](results/frontal/views/below_labelled.png) |
 
-Difūzijas modeļa ģenerētie skati: ![frontal multiview](results/frontal/multiview.png)
+Difūzijas modeļa ģenerētie 6 skati (GS-LRM ievade):
 
-### Ievade: `profile.jpg`
+![frontal multiview](results/frontal/multiview.png)
 
-**[AIZPILDĪT: ja izdevās, tāds pats bloks ar `results/profile/...`; ja neizdevās, `results/profile/detection.png`, kļūdas teksts no `run_log.json` un ekrānattēls no Colab]**
+360° rotācija: ![frontal turntable](results/frontal/views/turntable.gif)
+
+### Ievade: `profile.HEIC` (izpildīts, bet ģeometriski nederīgs, sk. 12.3)
+
+![profile: kopskats](results/profile/views/contact_sheet.png)
+
+| yaw 0° ("priekšas" kamera) | yaw +45° | yaw −45° | Aizmugure |
+|---|---|---|---|
+| ![](results/profile/views/front_labelled.png) | ![](results/profile/views/yaw_plus45_labelled.png) | ![](results/profile/views/yaw_minus45_labelled.png) | ![](results/profile/views/back_labelled.png) |
+
+Difūzijas modeļa ģenerētie 6 skati. Pirmais atkārto ievadi, un modelis to uzskata par "priekšu":
+
+![profile multiview](results/profile/multiview.png)
+
+360° rotācija: ![profile turntable](results/profile/views/turntable.gif)
 
 ## 12. Analīze
 
-> **[AIZPILDĪT pēc rezultātu apskates.]** Zemāk katram jautājumam ir sagatavota struktūra un fakti par metodi, kas tieši ietekmē atbildi.
-
 ### 12.1. Kuras redzamās sejas proporcijas vai pazīmes šķiet saglabātas?
 
-**[AIZPILDĪT]** Salīdzināt pretskata renderu (`front`) ar `input.png`: acu attālums, deguna platums, mutes platums, sejas ovāls un matu līnija. Trīs ceturtdaļu un sānskatā: deguna profils, zoda izvirzījums un žokļa līnija salīdzinājumā ar `profile.jpg`.
+Pretskata rekonstrukcijā (`frontal.HEIC`):
+
+- **No priekšas (yaw 0°) seja ļoti tuva ievadei:** uzacu forma un biezums, acu forma un attālums starp tām, deguna platums un nāsu forma, mutes platums ar vieglo smaidu, sejas ovāls, vidus šķirtne un mati pār pieri. Identitāte ir viegli atpazīstama.
+- **Trīs ceturtdaļu skatos (±45°)** šīs pazīmes saglabājas, un rotācija ir vienmērīga: galva izskatās kā viens konsekvents objekts.
+- **Krāsas un vispārējā forma:** matu krāsa, ādas tonis, īsā frizūra, kakls un tumšais apģērbs ir ticami arī no sāniem un aizmugures.
+- **Sānskatā** (salīdzinājums ar īsto profila foto 12.6. nodaļā) aptuveni sakrīt pazīmju izkārtojums: auss atrodas aiz vaiga apmēram acu–deguna augstumā, un pieres–deguna–lūpu–zoda secība un matu līnija virs auss ir līdzīga.
 
 ### 12.2. Kādas atšķirības vai defektus novērojat, un ar ko tie varētu būt saistīti?
 
-**[AIZPILDĪT]** Iespējamie cēloņi, ko pārbaudīt:
+| Novērojums | Iespējamais cēlonis |
+|---|---|
+| No sāniem **deguns mazāks un mazāk izvirzīts**, **zods un žokļa leņķis mīkstāki** nekā īstajā profila foto | Pretskatā dziļums nav tieši redzams, tāpēc modelis to prognozē no sintētisko galvu apmācības datiem. Ietekmē arī telefona perspektīva tuvā attālumā un tas, ka FaceLift pieņem citu kameru (50° redzes lauks). |
+| **Auss mazāka un vairāk pārklāta ar matiem**, mati sānos garāki un pilnāki ("bļodas" forma), bet īstenībā sāni ir īsāki un auss atsegta | **Aizsegums:** pretskatā ausis gandrīz pilnībā paslēptas matos, tāpēc to formu un frizūras sānus modelis izdomā. |
+| Āda **gludāka**, sīkās detaļas (poras, apsārtums, rugāji) izlīdzinātas | **Attēla kvalitāte / metode:** 512×512 ievade, difūzijas modeļa ģenerētie skati un Gausi bez skata atkarīgas krāsas (`sh_degree 0`). |
+| Džemperis vienkāršots (nav rāvējslēdzēja, kapuces forma izplūdusi), plecu malās **tumši, izplūduši plankumi**, apakšējā mala nogriezta | Ķermenis ir ārpus metodes mērķa; FaceLift filtri izmet Gausus ārpus kastes ±0,91 un lielos "peldošos" Gausus. |
+| Vieglais **smaids saglabājies visos skatos** | **Izteiksme** tiek "iecepta" ģeometrijā; metode to neatdala no identitātes. |
+| Ģenerētie skati nav pilnīgi vienādi (sānu skatos mati gaišāki, cits apgaismojums) | Difūzijas modelis katru skatu ģenerē ar nelielām atšķirībām; GS-LRM tās vidējo. |
 
-- **poza:** neliels galvas sasvērums pretskata fotoattēlā difūzijas modelim izskatās kā sejas asimetrija;
-- **izteiksme:** modelis apmācīts uz sintētiskām galvām, un izteiksme tiek "iecepta" ģeometrijā;
-- **attēla kvalitāte un perspektīva:** telefona platleņķa objektīvs tuvu sejai palielina degunu; FaceLift pieņem kameru ar 50° redzes lauku 2,7 vienību attālumā;
-- **aizsegums:** mati, ausis, kakls; rembg var nogriezt matu malas vai pleca daļu;
-- **difūzijas "halucinācijas":** detaļas, kas izskatās ticami, bet nav ievadē (ausu forma, matu tekstūra aizmugurē).
+### 12.3. Kā atšķiras pretskata un profila ievades rezultāti?
 
-### 12.3. Kā atšķiras pretskata un profila ievades rezultāti (vai kāpēc profila apstrāde neizdevās)?
+Profila apstrāde **tehniski izdevās**: MTCNN atrada seju ar ticamību 1,0 (`results/profile/run_log.json`: `"status": "success"`), tāpēc papildu mēģinājumi (`--min-confidence`, `--face-box`, `--crop-mode none`) nebija vajadzīgi. **Ģeometriski rezultāts tomēr nav derīgs**, un to nevar uzskatīt par profila rekonstrukciju:
 
-**[AIZPILDĪT]** FaceLift kods pieņem, ka ievade ir **pretskats**: ģenerētie skati tiek piesaistīti fiksētām kameru pozīcijām (priekša, ±45°, ±90°, aizmugure, visas acu augstumā), un ievade vienmēr kļūst par "priekšu". Ievadot profilu, metode to apstrādā tā, it kā deguna sāns būtu sejas priekšpuse, tāpēc sagaidāms, ka galva būs nepareizi "pagriezta" vai deformēta. Turklāt sejas detektors MTCNN pilnā profilā bieži dod zemāku ticamību vai seju neatrod vispār; to parāda `detection.png`. Rezultāts no `run_log.json` (`status`, `detections`, `error`) un, ja bija, papildu mēģinājumu rezultāti: **[AIZPILDĪT]**.
+1. **FaceLift pieņem, ka ievade ir pretskats.** Daudzskatu difūzija profilu uztvēra kā "priekšu" un ģenerēja pārējos skatus attiecībā pret to (`results/profile/multiview.png`). 2.–4. skatā redzama auss un pakausis, bet sejas priekšpuse parādās tikai 5. skatā (kreisais profils, +90° kamera) un 6. skatā (gandrīz pretskats, +45° kamera). Turklāt šī seja ir izdomāta: biezākas, izliektas uzacis, tumša svītra pierē, platāka seja, citāda frizūra pār pieri.
+2. **Skati neatbilst vienai galvai, tāpēc GS-LRM izveido "čaulu"**, kas katru ievades skatu atkārto tikai no savas kameras. To parāda viena un tā pati kamera pirms un pēc FaceLift Gausu filtrēšanas:
+
+   ![filtrēšanas ietekme](docs/screenshots/filtresanas_ietekme_yaw0.png)
+
+   Pretskata rezultātam abi attēli sakrīt. Profilam pirms filtrēšanas priekšas kamera rāda ievades profilu ar caurspīdīgu, dubultotu kaklu. Saglabātajā `gaussians.ply` no tās pašas kameras redzama plata, deformēta seja ar artefaktiem pierē, jo profila izskatu nesa Gausi, kurus filtrs izmet. (Ka mani renderi ir pareizi, pārbaudīts: `render_views.py` yaw 0° renders sakrīt ar FaceLift paša `turntable.mp4` pirmo kadru, vidējā starpība < 1 no 255.)
+3. **Arī izlīdzināšana nav paredzēta profilam:** sejas rāmis aptver tikai sejas priekšējo daļu, tāpēc galva ir nobīdīta un ~7 % lielāka (8. nodaļa).
+
+Pretskata ievade dod konsekventu, ticamu galvu; profila ievade dod reālistiskus atsevišķus skatus, bet nesaskaņotu 3D objektu.
 
 ### 12.4. Kuri apgabali ievadē nebija redzami un tāpēc ir metodes prognoze?
 
-- **Pretskata ievadei:** pakausis un galvas aizmugure, ausu aizmugure, sejas sānu dziļums (deguna izvirzījums, acu iedobumu dziļums, zoda izvirzījums) un zoda apakšpuse. Pretskatā dziļums nav tieši novērojams, tikai netieši (ēnas, perspektīva).
-- **Profila ievadei:** visa otra sejas puse (simetrijas pieņēmums), sejas platums, acu attālums, pakausis.
+- **Pretskata ievadei:** pakausis un visa galvas aizmugure, ausis (gandrīz paslēptas matos), frizūra sānos, sejas sānu dziļums (deguna izvirzījums, acu iedobumi, zoda izvirzījums), zoda apakšpuse un kakls no apakšas. 12.6. nodaļas salīdzinājums parāda, ka tieši šajos apgabalos (deguna izvirzījums, auss, sānu mati) rodas lielākās atšķirības.
+- **Profila ievadei:** visa sejas kreisā puse, seja no priekšas (platums, acu attālums, uzacu forma), pakausis. Ģenerētā seja no priekšas nesakrīt ar īsto pretskata foto.
 
 Visi šie apgabali nāk no difūzijas modeļa ģenerētajiem skatiem (`multiview.png`), nevis no novērojuma.
 
 ### 12.5. Vizuālā ticamība nav ģeometriskā precizitāte
 
-- Reālistisks renders vai vienmērīga rotācija (`turntable.mp4`) parāda tikai to, ka **rezultāts ir iekšēji konsekvents un ticams**, nevis to, ka tas atbilst manai galvai fiziski.
+- Pretskata rekonstrukcija izskatās reālistiska un vienmērīgi rotē, bet no sāniem deguna izvirzījums, auss un frizūra atšķiras no īstā profila. Ticams renders **nepierāda pareizu formu**.
+- Profila gadījums ir galējs piemērs: FaceLift iekšējie renderi katrā ievades kamerā izskatās pārliecinoši, bet 3D galva nav saskaņota. Pat vairāki reālistiski skati neko nepierāda par ģeometriju.
 - FaceLift **apzināti izmet absolūto mērogu**: priekšapstrādē katra seja tiek mērogota līdz vienam un tam pašam izmēram (~194 px 512 px attēlā), un rezultāts ir normalizētās koordinātēs (kameras 2,7 vienību attālumā, apgriešanas kaste ±0,91). Tāpēc no rezultāta **nevar iegūt izmērus milimetros**, un šajā darbā tie netiek norādīti.
-- Pat proporciju (piem., deguna garums pret sejas platumu) precizitāti nevar apgalvot bez neatkarīga etalona, jo neredzamās daļas ir ģenerētas.
+- Arī proporciju precizitāti bez neatkarīga etalona var vērtēt tikai kvalitatīvi.
 
-### 12.6. Ierosinātā pārbaude
+### 12.6. Pārbaude
 
-**Papildu kontrolfotoattēls no cita skatpunkta.** Tajā pašā sesijā uzņemt trešo fotoattēlu ~45° leņķī (to neizmanto rekonstrukcijā). Pēc tam renderēt Gausa attēlojumu ar `render_views.py` tādā pašā leņķī un salīdzināt:
+**Šajā darbā veikta daļēja pārbaude.** Profila fotoattēls netika izmantots pretskata rekonstrukcijā, tāpēc tas ir neatkarīgs skatpunkts. Salīdzinājumā ar pretskata rekonstrukcijas renderu no tās pašas puses (yaw −90°):
+
+![pārbaude ar profila foto](docs/screenshots/parbaude_profils_pret_rekonstrukciju.png)
+
+- **Sakrīt:** vispārējais galvas un sejas izkārtojums, auss novietojums aiz vaiga, matu līnija virs pieres, ādas un matu krāsa.
+- **Atšķiras:** īstais deguns ir garāks un vairāk izvirzīts ar noapaļotu galu, īstais zods un žokļa leņķis ir izteiktāki, auss ir lielāka un pilnībā atsegta, un mati sānos ir īsāki.
+- **Ierobežojumi:** poza nav identiska (fotoattēlā galva pagriezta ~80–90°, zods nedaudz pacelts, skatiens sāņus), un mērogs izlīdzināts tikai vizuāli. Tāpēc salīdzinājums ir kvalitatīvs.
+
+**Ierosinātā pilnā pārbaude:** tajā pašā sesijā uzņemt kontrolfotoattēlu ~45° leņķī ar fiksētu galvas pozu, renderēt Gausa attēlojumu ar `render_views.py` tādā pašā leņķī un salīdzināt:
 
 1. siluetu (deguna, zoda, žokļa kontūru), pārklājot abus attēlus pēc mēroga un nobīdes izlīdzināšanas;
 2. sejas orientieru (acu kaktiņi, deguna gals, mutes kaktiņi, zods) relatīvos attālumus, ko abos attēlos nosaka ar to pašu orientieru detektoru.
 
-Tā pārbauda ģeometriju tieši tajos apgabalos, kas pretskatā nebija redzami. Precīzākai pārbaudei var izmantot kalibrētu 3D skenējumu (piem., ar strukturētās gaismas skeneri) un salīdzināt Gausu centrus ar skenējuma virsmu pēc līdzības transformācijas (rotācija, nobīde, mērogs), jo FaceLift mērogs nav metrisks.
+Precīzākai pārbaudei var izmantot kalibrētu 3D skenējumu (piem., ar strukturētās gaismas skeneri) un salīdzināt Gausu centrus ar skenējuma virsmu pēc līdzības transformācijas (rotācija, nobīde, mērogs), jo FaceLift mērogs nav metrisks.
 
 ## 13. Zināmās kļūdas un ierobežojumi
 
 - **FlashAttention uz T4:** oriģinālais GS-LRM kods uz GPU ar compute capability < 8.0 avarē; šeit tas apiets (7. nodaļa).
 - **Oriģinālā instalēšana:** `setup_env.sh` vairs neinstalējas bez izmaiņām (7. nodaļa).
 - **CUDA versijas Colab vidē:** rasterizators tiek kompilēts ar CUDA 12.6, bet PyTorch izmanto savu CUDA 12.4 izpildes bibliotēku. Šāda apakšversiju atšķirība CUDA 12 ietvaros ir atbalstīta, bet, ja Colab mainīs vidi (piem., noņems NVIDIA apt repozitoriju), `setup_colab.sh` apstāsies ar skaidru kļūdu.
-- **Profila ievade:** FaceLift pieņem pretskata ievadi (fiksētas kameru pozīcijas), un MTCNN pilnā profilā bieži nesasniedz ticamības slieksni. **[AIZPILDĪT: kas notika ar profilu]**
+- **Profila ievade:** FaceLift pieņem pretskata ievadi (fiksētas kameru pozīcijas). Šeit profila seja tika noteikta (ticamība 1,0) un izpilde beidzās veiksmīgi, bet rezultāts ir nesaskaņota 3D galva ar izdomātu seju no priekšas (12.3. nodaļa). Tas jāuzskata par kļūmi, nevis profila rekonstrukciju.
 - **`--crop-mode none` kropļo proporcijas,** ja fotoattēls nav kvadrātveida: oriģinālā funkcija mērogo uz 512×512, nesaglabājot malu attiecību. Kropļojuma koeficienti tiek ierakstīti `run_log.json`.
 - **Nejaušība:** difūzija ir stohastiska; rezultāts ir atkārtojams ar to pašu sēklu (4) un tām pašām versijām, bet cita sēkla dod citu (arī ticamu) galvu. Tas vēlreiz parāda, ka neredzamās daļas ir prognoze.
 - **Nav metriskā mēroga** (12.5. nodaļa).
-- **Lieli faili:** `gaussians.ply` un `turntable.mp4` nav repozitorijā (10. nodaļa).
+- **Faili:** `gaussians.ply` (31–37 MB) un `turntable.mp4` (6–7 MB) ir zem GitHub 100 MB limita un iekļauti repozitorijā; daudz lielāki rezultāti būtu jāglabā ārpus tā.
 - **Papildu lejupielāde no vlfeat.org:** GS-LRM konstruktors vienmēr lejupielādē 548 MB VGG19 svarus, kas vajadzīgi tikai apmācībai. Ja vlfeat.org nav pieejams, rekonstrukcija nesākas; tad failu var ievietot ar `VGG19_WEIGHTS_PATH` (5. nodaļa).
 - **Colab:** sesijas laiks ierobežots, un pēc sesijas beigām faili tiek dzēsti, tāpēc rezultāti jāsaglabā (piezīmju grāmatiņas 12. solis).
-- **[AIZPILDĪT: citas novērotās problēmas]**
+- **Ķermeņa artefakti:** plecu un džempera malās ir izplūduši, tumši "peldoši" Gausi un nogriezta apakšmala (12.2. nodaļa).
+- **Ģenerēto skatu nesaskaņotība:** difūzijas skati atšķiras apgaismojumā un matu tonī; profila gadījumā tie neatbilst vienai galvai.
+- **Vides pieraksts:** `results/environment.json` laukā `nvcc` redzams Colab sistēmas kompilators (CUDA 13.0), nevis CUDA 12.x kompilators, ar ko `setup_colab.sh` būvē rasterizatoru (tā izvadē: `Building with ... release 12.6`).
 
 ## 14. Atsauces un licences
 

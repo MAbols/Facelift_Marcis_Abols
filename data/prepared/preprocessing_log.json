@@ -1,0 +1,48 @@
+{
+  "created": "2026-12-06T23:15:33+00:00",
+  "script": "scripts/prepare_inputs.py",
+  "settings": {
+    "max_side_px": 1600
+  },
+  "note": "Cropping, background removal and alignment are done later by FaceLift itself; see input.png in each results folder.",
+  "photos": [
+    {
+      "original_file": "data/raw/frontal.HEIC",
+      "original_sha256": "67170390e4c559128920c167e97674b0ceb9158dbd34663fb0ccf20157f6670d",
+      "original_format": "HEIF",
+      "original_size_px": [
+        4284,
+        5712
+      ],
+      "exif_orientation": 1,
+      "prepared_file": "data/prepared/frontal.png",
+      "prepared_size_px": [
+        1200,
+        1600
+      ],
+      "steps": [
+        "resized 4284x5712 -> 1200x1600 (Lanczos, factor 0.2801)",
+        "saved as lossless PNG without metadata (EXIF/GPS removed)"
+      ]
+    },
+    {
+      "original_file": "data/raw/profile.HEIC",
+      "original_sha256": "ee3db86ccdeeed3cbc97c2e1cccf8b17c5460cbdf73f855443ba38fb89d5773b",
+      "original_format": "HEIF",
+      "original_size_px": [
+        4284,
+        5712
+      ],
+      "exif_orientation": 1,
+      "prepared_file": "data/prepared/profile.png",
+      "prepared_size_px": [
+        1200,
+        1600
+      ],
+      "steps": [
+        "resized 4284x5712 -> 1200x1600 (Lanczos, factor 0.2801)",
+        "saved as lossless PNG without metadata (EXIF/GPS removed)"
+      ]
+    }
+  ]
+}
